@@ -1,0 +1,91 @@
+<!-- src/main/resources/templates/error.html -->
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Error</title>
+  <style>
+    :root {
+      --brand: #ff5722;
+      --brand-dark: #e64a19;
+      --bg1: #ffecd2;
+      --bg2: #fcb69f;
+    }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 40px;
+      background: linear-gradient(-45deg, var(--bg1), var(--bg2), #ff9a9e, #fad0c4);
+      background-size: 400% 400%;
+      animation: gradientShift 12s ease infinite;
+    }
+
+    .card {
+      max-width: 500px;
+      margin: auto;
+      background: #fff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,.15);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(30px);
+      animation: fadeInUp 1s ease forwards;
+    }
+
+    h2 {
+      color: var(--brand);
+      font-size: 1.8rem;
+      margin-bottom: 15px;
+      animation: pulse 3s infinite;
+    }
+
+    p {
+      color: #333;
+      margin-bottom: 20px;
+    }
+
+    a {
+      display: inline-block;
+      padding: 12px 20px;
+      background: var(--brand);
+      color: #fff;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: transform 0.3s ease, background-color 0.3s ease;
+    }
+
+    a:hover {
+      transform: scale(1.05);
+      background-color: var(--brand-dark);
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); color: var(--brand); }
+      50% { transform: scale(1.05); color: var(--brand-dark); }
+      100% { transform: scale(1); color: var(--brand); }
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+  <h2>Error <span th:text="${statusCode}">500</span></h2>
+  <p th:text="${message}">Something went wrong.</p>
+  <a th:href="@{/dashboard}">Return to Dashboard</a>
+</div>
+</body>
+</html>

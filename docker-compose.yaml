@@ -1,0 +1,59 @@
+services:
+  backend:
+    hostname: ${BACKEND_HOSTNAME}
+    container_name: ${BACKEND_CONTAINER}
+    build: ./backend  
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    networks:
+      - spring-postgres
+    secrets:
+      - db-password
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://${DB_HOSTNAME}:5432/${POSTGRES_DB}
+      - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+    entrypoint: >
+      sh -c "export SPRING_DATASOURCE_PASSWORD=$(cat /run/secrets/db-password) &&
+             exec java -cp app:app/lib/* com.company.project.Application"
+
+  db:
+    container_name: ${DB_CONTAINER}
+    hostname: ${DB_HOSTNAME}
+    image: postgres:15
+    restart: always
+    secrets:
+      - db-password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - spring-postgres
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD_FILE=/run/secrets/db-password
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  db-data:
+    name: ${VOLUME_NAME}
+
+secrets:
+  db-password:
+    file: ${DB_PASSWORD_FILE}
+
+networks:
+  spring-postgres:
+    name: ${NETWORK_NAME}
+    driver: bridge

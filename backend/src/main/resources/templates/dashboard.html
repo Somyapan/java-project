@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <title>FoodVerse Dashboard</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --brand: #ff5722;
+            --bg: #f4f4f4;
+            --card: #ffffff;
+        }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            padding: 20px;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
+            animation: fadeInDown 1s ease-in-out;
+        }
+        h1 {
+            color: var(--brand);
+            margin: 0;
+            font-size: 1.8rem;
+        }
+        nav a {
+            color: #333;
+            text-decoration: none;
+            margin-left: 12px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: background 0.3s ease;
+        }
+        nav a:hover { background: #f8f8f8; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+        .card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.08);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s ease forwards;
+        }
+        .card h2 {
+            margin: 0 0 16px 0;
+            font-size: 1.2rem;
+            color: #222;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 15px rgba(0,0,0,0.08);
+        }
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+        th {
+            background-color: var(--brand);
+            color: white;
+        }
+        tr:hover td { background: #fafafa; }
+        .empty {
+            color: #666;
+            font-size: 0.95rem;
+        }
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Responsive tweaks */
+        @media (max-width: 640px) {
+            header { flex-direction: column; align-items: flex-start; }
+            nav { width: 100%; display: flex; gap: 8px; flex-wrap: wrap; }
+            nav a { flex: 1 1 auto; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>FoodVerse Dashboard</h1>
+    <nav>
+        <a th:href="@{/dashboard}">Dashboard</a>
+        <a th:href="@{/food}">Submit Food</a>
+        <a th:href="@{/settings}">Settings</a>
+        <a th:href="@{/logout}">Logout</a>
+    </nav>
+</header>
+
+<div class="grid">
+    <div class="card">
+        <h2>Food popularity</h2>
+        <canvas id="foodChart" aria-label="Food popularity chart"></canvas>
+        <p id="foodEmpty" class="empty" style="display:none;">No food data yet.</p>
+    </div>
+    <div class="card">
+        <h2>User demographics (gender)</h2>
+        <canvas id="demographicsChart" aria-label="User gender distribution chart"></canvas>
+        <p id="genderEmpty" class="empty" style="display:none;">No user data yet.</p>
+    </div>
+    <div class="card">
+        <h2>User age distribution</h2>
+        <canvas id="ageChart" aria-label="User age distribution chart"></canvas>
+        <p id="ageEmpty" class="empty" style="display:none;">No age data yet.</p>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Trending Foods</h2>
+    <ul>
+        <li th:each="f : ${topFoods}">
+            <span th:text="${f.name}"></span>
+            (<span th:text="${f.likes}"></span> likes)
+        </li>
+        <li th:if="${#lists.isEmpty(topFoods)}" class="empty">
+            No trending foods yet.
+        </li>
+    </ul>
+</div>
+
+<div class="card">
+    <h2>Food submissions by location</h2>
+    <div id="map" style="height:400px; background:#e0e0e0; text-align:center; line-height:400px; border-radius:12px;">
+        Map integration here (Leaflet.js / Google Maps)
+    </div>
+</div>
+
+<h2 style="margin-top:24px;">Recent food submissions</h2>
+<table>
+    <thead>
+        <tr>
+            <th scope="col">Food</th>
+            <th scope="col">Price</th>
+            <th scope="col">City</th>
+            <th scope="col">User</th>
+            <th scope="col">Likes</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr th:each="f : ${foods}">
+            <td th:text="${f.name}">Food</td>
+            <td th:text="${f.price}">Price</td>
+            <td th:text="${f.city}">City</td>
+            <td th:text="${f.submittedBy != null ? f.submittedBy.username : '—'}">User</td>
+            <td th:text="${f.likes}">Likes</td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(foods)}">
+            <td colspan="5" class="empty">No submissions yet. Be the first to share!</td>
+        </tr>
+    </tbody>
+</table>
+
+<!-- Safe JSON injection -->
+<script id="foodCountsData" type="application/json" th:utext="${#json.toJson(foodCounts)}">{}</script>
+<script id="genderCountsData" type="application/json" th:utext="${#json.toJson(genderCounts)}">{}</script>
+<script id="ageBucketsData" type="application/json" th:utext="${#json.toJson(ageBuckets)}">{}</script>
+
+<script>
+    function getJson(id) {
+        const el = document.getElementById(id);
+        try { return JSON.parse(el.textContent || '{}'); }
+        catch (e) { console.warn('Failed to parse JSON for', id, e); return {}; }
+    }
+
+    const foodCounts = getJson('foodCountsData');
+    const genderCounts = getJson('genderCountsData');
+    const ageBuckets = getJson('ageBucketsData');
+
+    const foodLabels = Object.keys(foodCounts);
+    const foodData = Object.values(foodCounts);
+    const genderLabels = Object.keys(genderCounts);
+    const genderData = Object.values(genderCounts);
+    const ageLabels = Object.keys(ageBuckets);
+    const ageData = Object.values(ageBuckets);
+
+    function toggleEmpty(id, dataArray) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.style.display = (Array.isArray(dataArray) && dataArray.length > 0) ? 'none' : 'block';
+    }
+
+    toggleEmpty('foodEmpty', foodData);
+    toggleEmpty('genderEmpty', genderData);
+    toggleEmpty('ageEmpty', ageData);
+
+    // Charts
+    if (foodLabels.length) {
+        new Chart(document.getElementById('foodChart'), {
+            type: 'doughnut',
+            data: {
+                labels: foodLabels,
+                datasets: [{
+                    data: foodData,
+                    backgroundColor: [
+                        '#ff6384','#36a2eb','#ffce56',
+                        '#4caf50','#ff9800','#9c27b0','#795548'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { animateScale: true, animateRotate: true },
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    }
+
+    if (genderLabels.length) {
+        new Chart(document.getElementById('demographicsChart'), {
+            type: 'bar',
+            data: {
+                labels: genderLabels,
+                datasets: [{
+                    label: 'Users',
+                    data: genderData,
+                    backgroundColor: ['#42a5f5','#ef5350','#ab47bc','#00897b']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { duration: 1200, easing: 'easeOutBounce' },
+                scales: { y: { beginAtZero: true } }
+            }
+        });
+    }
+
+    if (ageLabels.length) {
+        new Chart(document.getElementById('ageChart'), {
+            type: 'pie',
+            data: {
+                labels: ageLabels,
+                datasets: [{
+                    data: ageData,
+                    backgroundColor: [
+                        '#ff9800','#4caf50','#2196f3',
+                        '#9c27b0','#795548'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: { animateScale: true },
+                plugins: { legend: { position: 'bottom' } }
+            }
+        });
+    }
+</script>
+</body>
+</html>

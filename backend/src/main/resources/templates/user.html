@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Submit Your Favorite Food</title>
+    <meta charset="UTF-8">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(to right, #ffecd2, #fcb69f);
+            margin: 0;
+            padding: 40px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #ff5722;
+            font-size: 2em;
+            margin-bottom: 30px;
+        }
+
+        form {
+            max-width: 600px;
+            margin: auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            animation: fadeIn 1.5s ease;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+        }
+
+        #customFoodInput {
+            display: none;
+        }
+
+        button {
+            margin-top: 25px;
+            width: 100%;
+            padding: 12px;
+            background-color: #ff5722;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background 0.3s ease, transform 0.2s ease;
+        }
+
+        button:hover {
+            background-color: #e64a19;
+            transform: scale(1.02);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message {
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: green;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Share Your Favorite Food</h2>
+
+    <!-- Success message -->
+    <div th:if="${param.submitted}" class="message">Food submitted successfully!</div>
+    <div th:if="${param.liked}" class="message">You liked a food item!</div>
+
+    <form th:action="@{/food}" method="post" onsubmit="return validateForm()">
+        <!-- Username is not needed in form, controller uses @AuthenticationPrincipal -->
+        
+        <label>Choose a Food</label>
+        <select name="name" id="foodSelect" onchange="toggleCustomFood()" required>
+            <option value="">-- Select --</option>
+            <option value="Pizza">Pizza</option>
+            <option value="Biryani">Biryani</option>
+            <option value="Sushi">Sushi</option>
+            <option value="Tacos">Tacos</option>
+            <option value="Custom">Other (Custom)</option>
+        </select>
+
+        <input type="text" name="customFood" id="customFoodInput" placeholder="Enter custom food name" />
+
+        <label>Estimated Price (₹)</label>
+        <input type="number" name="price" placeholder="e.g. 150" min="0" required />
+
+        <label>City</label>
+        <input type="text" name="city" placeholder="e.g. Ahmedabad" required />
+
+        <label>State</label>
+        <input type="text" name="state" placeholder="e.g. Gujarat" required />
+
+        <label>Country</label>
+        <input type="text" name="country" placeholder="e.g. India" required />
+
+        <button type="submit">Submit Food</button>
+    </form>
+
+    <!-- List of submitted foods -->
+    <h2 style="margin-top:40px;">Recent Submissions</h2>
+    <table style="width:100%; border-collapse: collapse; margin-top:20px;">
+        <tr style="background:#ff5722; color:white;">
+            <th>Name</th>
+            <th>Price</th>
+            <th>City</th>
+            <th>State</th>
+            <th>Country</th>
+            <th>Likes</th>
+            <th>Action</th>
+        </tr>
+        <tr th:each="food : ${foods}" style="text-align:center; background:#fff;">
+            <td th:text="${food.name}"></td>
+            <td th:text="${food.price}"></td>
+            <td th:text="${food.city}"></td>
+            <td th:text="${food.state}"></td>
+            <td th:text="${food.country}"></td>
+            <td th:text="${food.likes}"></td>
+            <td>
+                <form th:action="@{/food/{id}/like(id=${food.id})}" method="post">
+                    <button type="submit">Like</button>
+                </form>
+            </td>
+        </tr>
+    </table>
+
+    <script>
+        function toggleCustomFood() {
+            const select = document.getElementById("foodSelect");
+            const customInput = document.getElementById("customFoodInput");
+            customInput.style.display = select.value === "Custom" ? "block" : "none";
+        }
+
+        function validateForm() {
+            const select = document.getElementById("foodSelect");
+            const customInput = document.getElementById("customFoodInput");
+            if (select.value === "Custom" && customInput.value.trim() === "") {
+                alert("Please enter a custom food name.");
+                return false;
+            }
+            return true;
+        }
+    </script>
+
+</body>
+</html>
