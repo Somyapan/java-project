@@ -8,8 +8,8 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
 /**
- * Custom UserDetailsService implementation that loads users from the database.
- * Spring Security uses this to authenticate against your `users` table.
+ * Custom UserDetailsService that loads users from the database.
+ * Spring Security uses this during authentication to validate credentials.
  */
 @Service
 public class UserDetailsServiceImpl implements UserDetailsService {
@@ -26,12 +26,12 @@ public class UserDetailsServiceImpl implements UserDetailsService {
         User user = userRepo.findByUsernameIgnoreCase(username)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
 
-        // Adapt your User entity to Spring Security's UserDetails
+        // Build Spring Security UserDetails from your User entity
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getUsername())
-                .password(user.getPassword()) // already encoded with BCrypt
-                .roles(user.getRole())        // e.g. "USER" or "ADMIN"
-                .disabled(!user.isEnabled())  // disable if not enabled
+                .password(user.getPassword())              // Already BCrypt encoded
+                .roles(user.getRole())                    // e.g., "USER" or "ADMIN"
+                .disabled(!user.isEnabled())              // Disable if marked as not enabled
                 .build();
     }
 }

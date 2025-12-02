@@ -33,6 +33,10 @@ public interface FoodRepository extends JpaRepository<Food, Long> {
     // Find all foods ordered by submission time (latest first)
     List<Food> findAllByOrderBySubmittedAtDesc();
 
+    // Eager fetch submittedBy to avoid LazyInitializationException in templates
+    @org.springframework.data.jpa.repository.Query("SELECT f FROM Food f JOIN FETCH f.submittedBy ORDER BY f.submittedAt DESC")
+    List<Food> findAllWithUserOrderBySubmittedAtDesc();
+
     // Paginated version for scalability
     Page<Food> findAllByOrderBySubmittedAtDesc(Pageable pageable);
 

@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodVerse - Submit Food</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #ff5722;
+            --primary-dark: #e64a19;
+            --secondary: #2196f3;
+            --success: #4caf50;
+            --danger: #f44336;
+            --warning: #ff9800;
+            --info: #00bcd4;
+            --dark: #212121;
+            --light: #f5f5f5;
+            --white: #ffffff;
+            --text: #333333;
+            --text-muted: #666666;
+            --border: #e0e0e0;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --shadow-lg: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* NAVIGATION */
+        nav {
+            background: var(--white);
+            box-shadow: var(--shadow);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-brand {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-menu a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-menu a:hover {
+            background: var(--light);
+            color: var(--primary);
+        }
+
+        .nav-user {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-badge {
+            background: var(--primary);
+            color: var(--white);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .btn-logout {
+            background: var(--danger);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-logout:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        /* MAIN CONTAINER */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .page-subtitle {
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* GRID LAYOUT */
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        /* FORM CARD */
+        .card {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 87, 34, 0.1);
+        }
+
+        input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-full {
+            grid-column: 1 / -1;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255, 87, 34, 0.4);
+        }
+
+        /* ALERT MESSAGES */
+        .alert {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .alert-error {
+            background: #ffebee;
+            border: 1px solid #ef5350;
+            color: #c62828;
+        }
+
+        .alert-success {
+            background: #e8f5e9;
+            border: 1px solid #66bb6a;
+            color: #2e7d32;
+        }
+
+        /* FOOD GRID */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .food-card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .food-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .food-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            padding: 1.5rem;
+            color: var(--white);
+        }
+
+        .food-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem;
+        }
+
+        .food-meta {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .food-body {
+            padding: 1.5rem;
+            flex-grow: 1;
+        }
+
+        .food-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .food-label {
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .food-value {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .food-location {
+            background: var(--light);
+            padding: 0.8rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .food-footer {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0 1.5rem 1.5rem 1.5rem;
+        }
+
+        .btn-like {
+            flex: 1;
+            background: var(--light);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            padding: 0.6rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-like:hover {
+            background: var(--primary);
+            color: var(--white);
+            transform: scale(1.05);
+        }
+
+        .like-badge {
+            background: var(--primary);
+            color: var(--white);
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 968px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-title {
+                font-size: 1.8rem;
+            }
+
+            .nav-menu {
+                gap: 1rem;
+            }
+
+            .container {
+                padding: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+        }
+
+        /* ANIMATIONS */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card, .food-card {
+            animation: slideIn 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVIGATION -->
+    <nav>
+        <div class="nav-brand">
+            <i class="fas fa-utensils"></i> FoodVerse
+        </div>
+        <ul class="nav-menu">
+            <li><a href="/dashboard"><i class="fas fa-chart-line"></i> Dashboard</a></li>
+            <li><a href="/food"><i class="fas fa-pizza-slice"></i> Foods</a></li>
+            <li><a href="/settings"><i class="fas fa-cog"></i> Settings</a></li>
+        </ul>
+        <div class="nav-user">
+            <span class="user-badge"><i class="fas fa-user"></i> Logged In</span>
+            <form action="/logout" method="post" style="display:inline;">
+                <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+            <h1 class="page-title"><i class="fas fa-pizza-slice"></i> Share Your Food</h1>
+            <p class="page-subtitle">Discover amazing foods from the FoodVerse community</p>
+        </div>
+
+        <!-- TWO COLUMN LAYOUT -->
+        <div class="two-column">
+            <!-- SUBMISSION FORM -->
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-plus-circle"></i> Submit Food
+                </h2>
+
+                <!-- ERROR MESSAGE -->
+                <div th:if="${error != null and error != ''}" class="alert alert-error">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span th:text="${error}">Error message</span>
+                </div>
+
+                <!-- SUCCESS MESSAGE -->
+                <div th:if="${success}" class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Food submitted successfully!</span>
+                </div>
+
+                <!-- FORM -->
+                <form method="post" action="/food">
+                    <!-- CSRF TOKEN -->
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                    <!-- FOOD NAME -->
+                    <div class="form-group">
+                        <label for="name">
+                            <i class="fas fa-utensils"></i> Food Name *
+                        </label>
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            placeholder="e.g., Margherita Pizza"
+                            required
+                            maxlength="100"
+                        >
+                    </div>
+
+                    <!-- PRICE -->
+                    <div class="form-group">
+                        <label for="price">
+                            <i class="fas fa-dollar-sign"></i> Price ($) *
+                        </label>
+                        <input
+                            type="number"
+                            id="price"
+                            name="price"
+                            placeholder="0.00"
+                            step="0.01"
+                            min="0"
+                            required
+                        >
+                    </div>
+
+                    <!-- CITY & STATE -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="city">
+                                <i class="fas fa-city"></i> City
+                            </label>
+                            <input
+                                type="text"
+                                id="city"
+                                name="city"
+                                placeholder="Your city"
+                                maxlength="50"
+                            >
+                        </div>
+                        <div class="form-group">
+                            <label for="state">
+                                <i class="fas fa-map"></i> State
+                            </label>
+                            <input
+                                type="text"
+                                id="state"
+                                name="state"
+                                placeholder="Your state"
+                                maxlength="50"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- COUNTRY -->
+                    <div class="form-group form-full">
+                        <label for="country">
+                            <i class="fas fa-globe"></i> Country
+                        </label>
+                        <input
+                            type="text"
+                            id="country"
+                            name="country"
+                            placeholder="Your country"
+                            maxlength="50"
+                        >
+                    </div>
+
+                    <!-- SUBMIT BUTTON -->
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-cloud-upload-alt"></i> Submit Food
+                    </button>
+                </form>
+            </div>
+
+            <!-- STATS CARD -->
+            <div class="card">
+                <h2 class="card-title">
+                    <i class="fas fa-bar-chart"></i> Quick Stats
+                </h2>
+
+                <div style="display: grid; gap: 1.5rem;">
+                    <div style="padding: 1.5rem; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); border-radius: 8px; color: var(--white);">
+                        <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">
+                            <i class="fas fa-pizza-slice"></i> Total Foods
+                        </div>
+                        <div style="font-size: 2.5rem; font-weight: 700;" id="foodCount">0</div>
+                    </div>
+
+                    <div style="padding: 1.5rem; background: linear-gradient(135deg, var(--secondary) 0%, #1565c0 100%); border-radius: 8px; color: var(--white);">
+                        <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">
+                            <i class="fas fa-heart"></i> Total Likes
+                        </div>
+                        <div style="font-size: 2.5rem; font-weight: 700;" id="likesCount">0</div>
+                    </div>
+
+                    <div style="padding: 1.5rem; background: linear-gradient(135deg, var(--success) 0%, #2e7d32 100%); border-radius: 8px; color: var(--white);">
+                        <div style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;">
+                            <i class="fas fa-trophy"></i> Your Foods
+                        </div>
+                        <div style="font-size: 2.5rem; font-weight: 700;">
+                            <span th:text="${foods.size()}">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- FOOD LISTINGS -->
+        <div class="card">
+            <h2 class="card-title">
+                <i class="fas fa-list"></i> Recent Submissions
+            </h2>
+
+            <div class="food-grid" th:if="${foods.size() > 0}">
+                <div class="food-card" th:each="f : ${foods}">
+                    <div class="food-header">
+                        <div class="food-name" th:text="${f.name}">Food</div>
+                        <div class="food-meta">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <span th:text="${f.city}">City</span>
+                        </div>
+                    </div>
+                    <div class="food-body">
+                        <div class="food-info">
+                            <span class="food-label">Price</span>
+                            <span class="food-value">$<span th:text="${f.price}">0</span></span>
+                        </div>
+                        <div class="food-info">
+                            <span class="food-label">Country</span>
+                            <span class="food-value" th:text="${f.country}">Country</span>
+                        </div>
+                        <div class="food-location">
+                            <i class="fas fa-map-pin"></i>
+                            <span th:text="${f.city + ', ' + f.state + ', ' + f.country}">Location</span>
+                        </div>
+                        <div style="text-align: center; padding-top: 0.5rem; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--text-muted);">
+                            <i class="fas fa-user-circle"></i>
+                            <span th:text="${f.submittedBy != null ? f.submittedBy.username : 'Anonymous'}">User</span>
+                        </div>
+                    </div>
+                    <div class="food-footer">
+                        <form th:action="@{/food/{id}/like(id=${f.id})}" method="post" style="flex: 1;">
+                            <button type="submit" class="btn-like" style="width: 100%;">
+                                <i class="fas fa-heart"></i> Like
+                                <span class="like-badge" th:text="${f.likes}">0</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EMPTY STATE -->
+            <div th:if="${foods.size() == 0}" class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <h3>No foods submitted yet</h3>
+                <p>Be the first to share your favorite food!</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Update stats
+        document.getElementById('foodCount').textContent = document.querySelectorAll('.food-card').length;
+        document.getElementById('likesCount').textContent = Array.from(document.querySelectorAll('.like-badge')).reduce((sum, e) => sum + parseInt(e.textContent), 0);
+    </script>
+</body>
+</html>
