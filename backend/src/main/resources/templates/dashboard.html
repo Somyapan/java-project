@@ -501,6 +501,7 @@
         <div class="nav-user">
             <span class="user-badge"><i class="fas fa-user"></i> Logged In</span>
             <form action="/logout" method="post" style="display:inline;">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                 <button type="submit" class="btn-logout"><i class="fas fa-sign-out-alt"></i> Logout</button>
             </form>
         </div>
@@ -785,12 +786,177 @@
             }
         });
 
-        // Auto-refresh charts every 10 seconds
+        // Auto-refresh charts every 10 seconds (fallback if WebSocket fails)
         setInterval(() => {
             genderChart.update();
             ageChart.update();
             foodChart.update();
         }, 10000);
+    </script>
+
+    <!-- ==================== WEBSOCKET REAL-TIME UPDATES ==================== -->
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    
+    <script>
+        // Initialize WebSocket connection
+        let stompClient = null;
+        let reconnectAttempts = 0;
+        const MAX_RECONNECT_ATTEMPTS = 5;
+
+        function connectWebSocket() {
+            const socket = new SockJS('/ws');
+            stompClient = Stomp.over(socket);
+            
+            // Disable debug logging in production
+            stompClient.debug = (str) => {
+                // console.log('STOMP:', str);
+            };
+
+            stompClient.connect({}, (frame) => {
+                console.log('✅ WebSocket Connected:', frame);
+                reconnectAttempts = 0;
+                
+                // Show connection indicator
+                showNotification('Real-time updates enabled', 'success');
+
+                // Subscribe to food updates
+                stompClient.subscribe('/topic/foods', (message) => {
+                    const data = JSON.parse(message.body);
+                    console.log('📡 Real-time update received:', data);
+                    
+                    handleRealtimeUpdate(data);
+                });
+
+            }, (error) => {
+                console.error('❌ WebSocket connection error:', error);
+                
+                // Attempt reconnection
+                if (reconnectAttempts < MAX_RECONNECT_ATTEMPTS) {
+                    reconnectAttempts++;
+                    const delay = Math.min(1000 * Math.pow(2, reconnectAttempts), 30000);
+                    console.log(`Reconnecting in ${delay/1000}s... (attempt ${reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})`);
+                    setTimeout(connectWebSocket, delay);
+                } else {
+                    showNotification('Real-time updates unavailable. Page will auto-refresh.', 'warning');
+                }
+            });
+        }
+
+        function handleRealtimeUpdate(data) {
+            if (data.action === 'new_food') {
+                // Increment food count
+                const foodCountElem = document.querySelector('[data-stat="food-count"]');
+                if (foodCountElem) {
+                    const currentCount = parseInt(foodCountElem.textContent);
+                    foodCountElem.textContent = currentCount + 1;
+                    animateNumber(foodCountElem);
+                }
+
+                // Show notification
+                showNotification(
+                    `New food added: ${data.food_name} from ${data.city || 'Unknown'}`, 
+                    'info'
+                );
+
+                // Update charts (reload data or add incrementally)
+                refreshDashboardData();
+
+            } else if (data.action === 'food_liked') {
+                // Increment like count
+                const likesElem = document.querySelector('[data-stat="likes-count"]');
+                if (likesElem) {
+                    const currentLikes = parseInt(likesElem.textContent);
+                    likesElem.textContent = currentLikes + 1;
+                    animateNumber(likesElem);
+                }
+
+                showNotification('Someone liked a food! ❤️', 'success');
+            }
+        }
+
+        function refreshDashboardData() {
+            // Reload page to get fresh data (simple approach)
+            // In production, use AJAX to fetch updated data without full reload
+            setTimeout(() => {
+                location.reload();
+            }, 2000);
+        }
+
+        function animateNumber(element) {
+            element.style.transition = 'all 0.3s ease';
+            element.style.transform = 'scale(1.2)';
+            element.style.color = '#4caf50';
+            
+            setTimeout(() => {
+                element.style.transform = 'scale(1)';
+                element.style.color = '';
+            }, 300);
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                padding: 1rem 1.5rem;
+                background: ${type === 'success' ? '#4caf50' : type === 'warning' ? '#ff9800' : '#2196f3'};
+                color: white;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+                z-index: 10000;
+                animation: slideInRight 0.3s ease;
+                max-width: 300px;
+                font-weight: 500;
+            `;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                ${message}
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 4000);
+        }
+
+        // Add animation keyframes
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(400px); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(400px); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Add data attributes to stat elements for easy selection
+        document.addEventListener('DOMContentLoaded', () => {
+            // Find and mark stat elements
+            const statCards = document.querySelectorAll('.stat-number');
+            if (statCards.length >= 3) {
+                statCards[0].setAttribute('data-stat', 'food-count');
+                statCards[1].setAttribute('data-stat', 'likes-count');
+                statCards[2].setAttribute('data-stat', 'user-count');
+            }
+
+            // Connect WebSocket after page loads
+            connectWebSocket();
+        });
+
+        // Disconnect on page unload
+        window.addEventListener('beforeunload', () => {
+            if (stompClient !== null) {
+                stompClient.disconnect();
+            }
+        });
     </script>
 </body>
 </html>

@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dropdown Test</title>
+</head>
+<body>
+    <h1>Dropdown Test Page</h1>
+    
+    <div>
+        <label>Country:</label>
+        <select id="country">
+            <option value="">Select country...</option>
+        </select>
+    </div>
+    
+    <div>
+        <label>State:</label>
+        <select id="state">
+            <option value="">Select state...</option>
+        </select>
+    </div>
+    
+    <div>
+        <label>City:</label>
+        <select id="city">
+            <option value="">Select city...</option>
+        </select>
+    </div>
+    
+    <div id="debug" style="margin-top: 20px; padding: 10px; background: #f0f0f0;">
+        <h3>Debug Console:</h3>
+        <pre id="log"></pre>
+    </div>
+
+    <script src="/js/location-data.js"></script>
+    
+    <script>
+        const log = document.getElementById('log');
+        
+        function debugLog(message) {
+            console.log(message);
+            log.textContent += message + '\n';
+        }
+        
+        let locationManager;
+        
+        debugLog('=== Starting initialization ===');
+        debugLog('LocationDataManager available: ' + (typeof LocationDataManager !== 'undefined'));
+        
+        document.addEventListener('DOMContentLoaded', async () => {
+            debugLog('DOM Content Loaded');
+            
+            try {
+                locationManager = new LocationDataManager();
+                debugLog('LocationDataManager created');
+                
+                const loaded = await locationManager.loadData();
+                debugLog('Data loaded: ' + loaded);
+                
+                if (loaded) {
+                    const countries = locationManager.getCountries();
+                    debugLog('Number of countries: ' + countries.length);
+                    debugLog('Countries: ' + JSON.stringify(countries, null, 2));
+                    
+                    const countrySelect = document.getElementById('country');
+                    countries.forEach(country => {
+                        const option = document.createElement('option');
+                        option.value = country.name;
+                        option.textContent = country.name;
+                        countrySelect.appendChild(option);
+                        debugLog('Added country: ' + country.name);
+                    });
+                    
+                    debugLog('✅ Dropdowns initialized successfully!');
+                } else {
+                    debugLog('❌ Failed to load data');
+                }
+            } catch (error) {
+                debugLog('❌ Error: ' + error.message);
+                debugLog('Stack: ' + error.stack);
+            }
+        });
+    </script>
+</body>
+</html>

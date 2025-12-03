@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import java.time.LocalDateTime;
@@ -15,7 +17,8 @@ import java.util.Objects;
     indexes = {
         @Index(name = "idx_food_city", columnList = "city"),
         @Index(name = "idx_food_country", columnList = "country"),
-        @Index(name = "idx_food_submittedAt", columnList = "submittedAt")
+        @Index(name = "idx_food_submittedAt", columnList = "submittedAt"),
+        @Index(name = "idx_food_coordinates", columnList = "latitude, longitude")
     }
 )
 public class Food {
@@ -44,6 +47,21 @@ public class Food {
     @Size(max = 50)
     @Column(length = 50)
     private String country;
+
+    // === Geolocation Fields ===
+    @DecimalMin("-90.0")
+    @DecimalMax("90.0")
+    @Column
+    private Double latitude;
+
+    @DecimalMin("-180.0")
+    @DecimalMax("180.0")
+    @Column
+    private Double longitude;
+
+    @Size(max = 255)
+    @Column(length = 255)
+    private String street; // Full street address from Google Maps
 
     @Min(0)
     @Column(nullable = false)
@@ -97,6 +115,25 @@ public class Food {
 
     public User getSubmittedBy() { return submittedBy; }
     public void setSubmittedBy(User submittedBy) { this.submittedBy = submittedBy; }
+
+    public Double getLatitude() { return latitude; }
+    public void setLatitude(Double latitude) { this.latitude = latitude; }
+
+    public Double getLongitude() { return longitude; }
+    public void setLongitude(Double longitude) { this.longitude = longitude; }
+
+    public String getStreet() { return street; }
+    public void setStreet(String street) { this.street = street; }
+
+    // === Business Logic ===
+    public boolean hasLocation() {
+        return latitude != null && longitude != null;
+    }
+
+    public String getLocationString() {
+        if (!hasLocation()) return "No location";
+        return String.format("%.6f, %.6f", latitude, longitude);
+    }
 
     // === Equality & HashCode ===
     @Override

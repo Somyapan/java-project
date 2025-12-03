@@ -7,18 +7,30 @@ import com.company.project.repository.UserRepository;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 @Controller
 public class FoodController {
 
+    private static final Logger logger = LoggerFactory.getLogger(FoodController.class);
+
     private final FoodRepository foodRepo;
     private final UserRepository userRepo;
+
+    @Autowired
+    private SimpMessagingTemplate messagingTemplate;
 
     @Autowired
     public FoodController(FoodRepository foodRepo, UserRepository userRepo) {
@@ -62,7 +74,30 @@ public class FoodController {
 
         try {
             // Save food
-            foodRepo.save(food);
+            Food savedFood = foodRepo.save(food);
+            logger.info("Food submitted: {} by user: {} with location: {}", 
+                savedFood.getName(), user.getUsername(), savedFood.getLocationString());
+
+            // Send real-time WebSocket notification to dashboard
+            try {
+                Map<String, Object> notification = new HashMap<>();
+                notification.put("action", "new_food");
+                notification.put("food_id", savedFood.getId());
+                notification.put("food_name", savedFood.getName());
+                notification.put("city", savedFood.getCity());
+                notification.put("country", savedFood.getCountry());
+                notification.put("latitude", savedFood.getLatitude());
+                notification.put("longitude", savedFood.getLongitude());
+                notification.put("username", user.getUsername());
+                notification.put("timestamp", LocalDateTime.now().toString());
+                
+                messagingTemplate.convertAndSend("/topic/foods", notification);
+                logger.info("WebSocket notification sent for food: {}", savedFood.getId());
+            } catch (Exception e) {
+                logger.warn("Failed to send WebSocket notification: {}", e.getMessage());
+                // Continue even if WebSocket fails
+            }
+
             return "redirect:/food?submitted";
         } catch (DataIntegrityViolationException e) {
             // Handle duplicate name by same user
@@ -80,6 +115,19 @@ public class FoodController {
 
         food.addLike();
         foodRepo.save(food);
+
+        // Send WebSocket notification for like update
+        try {
+            Map<String, Object> notification = new HashMap<>();
+            notification.put("action", "food_liked");
+            notification.put("food_id", food.getId());
+            notification.put("likes", food.getLikes());
+            notification.put("timestamp", LocalDateTime.now().toString());
+            
+            messagingTemplate.convertAndSend("/topic/foods", notification);
+        } catch (Exception e) {
+            logger.warn("Failed to send like WebSocket notification: {}", e.getMessage());
+        }
 
         return "redirect:/food?liked";
     }

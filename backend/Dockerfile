@@ -1,14 +1,14 @@
 # syntax=docker/dockerfile:1.4
 
-# === Build stage ===
-FROM --platform=$BUILDPLATFORM maven:3.9.9-eclipse-temurin-17 AS builder
+# === Build stage with Java 23 ===
+FROM --platform=$BUILDPLATFORM maven:3.9.9-eclipse-temurin-23 AS builder
 WORKDIR /workdir/server
 
 # Copy pom.xml first for dependency caching
 COPY pom.xml .
 RUN mvn dependency:go-offline
 
-# Copy source and build
+# Copy source and build with Java 23
 COPY src ./src
 RUN mvn package -DskipTests
 
@@ -27,8 +27,11 @@ WORKDIR /workdir/server/target/dependency
 RUN mkdir -p /workdir/server/target/dependency \
     && jar -xf ../*.jar
 
-# === Final runtime image ===
-FROM eclipse-temurin:17-jre-alpine
+# === Final runtime image with Java 23 ===
+FROM eclipse-temurin:23-jre-alpine
+
+# Set Java 23 optimized JVM options
+ENV JAVA_OPTS="-XX:+UseZGC -XX:+UseStringDeduplication -XX:MaxRAMPercentage=75.0"
 
 EXPOSE 8080
 VOLUME /tmp
@@ -36,4 +39,4 @@ ARG DEPENDENCY=/workdir/server/target/dependency
 COPY --from=prepare-production ${DEPENDENCY}/BOOT-INF/lib /app/lib
 COPY --from=prepare-production ${DEPENDENCY}/META-INF /app/META-INF
 COPY --from=prepare-production ${DEPENDENCY}/BOOT-INF/classes /app
-ENTRYPOINT ["java","-cp","app:app/lib/*","com.company.project.Application"]
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -cp app:app/lib/* com.company.project.Application"]

@@ -1,0 +1,186 @@
+[
+  {
+    "country": "United States",
+    "iso2": "US",
+    "states": [
+      {
+        "name": "California",
+        "cities": ["Los Angeles", "San Francisco", "San Diego", "San Jose", "Sacramento", "Fresno", "Oakland"]
+      },
+      {
+        "name": "Texas",
+        "cities": ["Houston", "Dallas", "Austin", "San Antonio", "Fort Worth", "El Paso"]
+      },
+      {
+        "name": "New York",
+        "cities": ["New York City", "Buffalo", "Rochester", "Albany", "Syracuse"]
+      },
+      {
+        "name": "Florida",
+        "cities": ["Miami", "Jacksonville", "Tampa", "Orlando", "St. Petersburg"]
+      }
+    ]
+  },
+  {
+    "country": "Canada",
+    "iso2": "CA",
+    "states": [
+      {
+        "name": "Ontario",
+        "cities": ["Toronto", "Ottawa", "Mississauga", "Hamilton", "London"]
+      },
+      {
+        "name": "Quebec",
+        "cities": ["Montreal", "Quebec City", "Laval", "Gatineau"]
+      },
+      {
+        "name": "British Columbia",
+        "cities": ["Vancouver", "Victoria", "Surrey", "Burnaby"]
+      }
+    ]
+  },
+  {
+    "country": "United Kingdom",
+    "iso2": "GB",
+    "states": [
+      {
+        "name": "England",
+        "cities": ["London", "Manchester", "Birmingham", "Liverpool", "Leeds", "Sheffield", "Bristol"]
+      },
+      {
+        "name": "Scotland",
+        "cities": ["Edinburgh", "Glasgow", "Aberdeen", "Dundee"]
+      },
+      {
+        "name": "Wales",
+        "cities": ["Cardiff", "Swansea", "Newport"]
+      }
+    ]
+  },
+  {
+    "country": "Australia",
+    "iso2": "AU",
+    "states": [
+      {
+        "name": "New South Wales",
+        "cities": ["Sydney", "Newcastle", "Wollongong"]
+      },
+      {
+        "name": "Victoria",
+        "cities": ["Melbourne", "Geelong", "Ballarat"]
+      },
+      {
+        "name": "Queensland",
+        "cities": ["Brisbane", "Gold Coast", "Cairns", "Townsville"]
+      }
+    ]
+  },
+  {
+    "country": "Germany",
+    "iso2": "DE",
+    "states": [
+      {
+        "name": "Bavaria",
+        "cities": ["Munich", "Nuremberg", "Augsburg"]
+      },
+      {
+        "name": "Berlin",
+        "cities": ["Berlin"]
+      },
+      {
+        "name": "Hamburg",
+        "cities": ["Hamburg"]
+      }
+    ]
+  },
+  {
+    "country": "France",
+    "iso2": "FR",
+    "states": [
+      {
+        "name": "Île-de-France",
+        "cities": ["Paris", "Versailles", "Boulogne-Billancourt"]
+      },
+      {
+        "name": "Provence-Alpes-Côte d'Azur",
+        "cities": ["Marseille", "Nice", "Toulon", "Cannes"]
+      },
+      {
+        "name": "Auvergne-Rhône-Alpes",
+        "cities": ["Lyon", "Grenoble", "Saint-Étienne"]
+      }
+    ]
+  },
+  {
+    "country": "China",
+    "iso2": "CN",
+    "states": [
+      {
+        "name": "Beijing",
+        "cities": ["Beijing"]
+      },
+      {
+        "name": "Shanghai",
+        "cities": ["Shanghai"]
+      },
+      {
+        "name": "Guangdong",
+        "cities": ["Guangzhou", "Shenzhen", "Dongguan", "Foshan"]
+      }
+    ]
+  },
+  {
+    "country": "Japan",
+    "iso2": "JP",
+    "states": [
+      {
+        "name": "Tokyo",
+        "cities": ["Tokyo", "Yokohama", "Kawasaki"]
+      },
+      {
+        "name": "Osaka",
+        "cities": ["Osaka", "Sakai"]
+      },
+      {
+        "name": "Kyoto",
+        "cities": ["Kyoto"]
+      }
+    ]
+  },
+  {
+    "country": "Brazil",
+    "iso2": "BR",
+    "states": [
+      {
+        "name": "São Paulo",
+        "cities": ["São Paulo", "Campinas", "Santos"]
+      },
+      {
+        "name": "Rio de Janeiro",
+        "cities": ["Rio de Janeiro", "Niterói"]
+      },
+      {
+        "name": "Minas Gerais",
+        "cities": ["Belo Horizonte", "Uberlândia"]
+      }
+    ]
+  },
+  {
+    "country": "Mexico",
+    "iso2": "MX",
+    "states": [
+      {
+        "name": "Mexico City",
+        "cities": ["Mexico City"]
+      },
+      {
+        "name": "Jalisco",
+        "cities": ["Guadalajara", "Zapopan"]
+      },
+      {
+        "name": "Nuevo León",
+        "cities": ["Monterrey", "San Nicolás de los Garza"]
+      }
+    ]
+  }
+]

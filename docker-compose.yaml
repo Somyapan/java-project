@@ -2,7 +2,9 @@ services:
   backend:
     hostname: ${BACKEND_HOSTNAME}
     container_name: ${BACKEND_CONTAINER}
-    build: ./backend  
+    build: 
+      context: ./backend
+      dockerfile: Dockerfile
     restart: always
     depends_on:
       db:
@@ -13,14 +15,21 @@ services:
       - spring-postgres
     secrets:
       - db-password
+    volumes:
+      - uploads:/app/uploads  # Persistent volume for media files
     environment:
       - POSTGRES_DB=${POSTGRES_DB}
       - POSTGRES_USER=${POSTGRES_USER}
       - SPRING_DATASOURCE_URL=jdbc:postgresql://${DB_HOSTNAME}:5432/${POSTGRES_DB}
       - SPRING_DATASOURCE_USERNAME=${POSTGRES_USER}
+      - UPLOAD_PATH=/app/uploads
+      - MAX_UPLOAD_SIZE=10485760
+      - JAVA_OPTS=-XX:+UseZGC -XX:+UseStringDeduplication -XX:MaxRAMPercentage=75.0
     entrypoint: >
       sh -c "export SPRING_DATASOURCE_PASSWORD=$(cat /run/secrets/db-password) &&
-             exec java -cp app:app/lib/* com.company.project.Application"
+             mkdir -p /app/uploads &&
+             chmod 755 /app/uploads &&
+             exec java $$JAVA_OPTS -cp app:app/lib/* com.company.project.Application"
 
   db:
     container_name: ${DB_CONTAINER}
@@ -48,6 +57,9 @@ services:
 volumes:
   db-data:
     name: ${VOLUME_NAME}
+  uploads:
+    driver: local
+    name: foodverse_uploads
 
 secrets:
   db-password:
